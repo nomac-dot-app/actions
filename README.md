@@ -20,14 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         if: github.event.action != 'closed'
-      - uses: NoMac-app/actions/proof@v1
+      - uses: nomac-dot-app/actions/proof@v1
         with:
           api-key: ${{ secrets.NOMAC_API_KEY }}
 ```
 
 On each push to a pull request, a NoMac phone fetches the pull request's commit into this repository's workspace on NoMac, kept between runs, so Xcode rebuilds only what changed. The app launches, the flows the pull request touches run and are recorded, and one comment on the pull request, edited on every push, shows each flow's result and recording, the last screen as text, what the run cost at NoMac's price, and a link that opens this build on a phone with no sign-in for 7 days. Nothing runs on the runner but the requests, so `ubuntu-latest` is enough. [Docs](https://nomac.app/docs/simulator/proof); a sample app is in [examples/proof](examples/proof).
 
-A flow is a file in `.nomac/flows`, one step a line in [simulator-use](https://github.com/NoMac-app/simulator-use)'s words, with `# paths:` naming the files it covers:
+A flow is a file in `.nomac/flows`, one step a line in [simulator-use](https://github.com/nomac-dot-app/simulator-use)'s words, with `# paths:` naming the files it covers:
 
 ```
 # paths: Sources/Cart/**
@@ -59,11 +59,11 @@ jobs:
     runs-on: nomac
     steps:
       - uses: actions/checkout@v5
-      - uses: NoMac-app/actions/sign@v1
+      - uses: nomac-dot-app/actions/sign@v1
       - run: |
           xcodebuild archive -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive -xcconfig "$NOMAC_XCCONFIG" ${NOMAC_BUILD_NUMBER:+CURRENT_PROJECT_VERSION=$NOMAC_BUILD_NUMBER}
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/export -exportOptionsPlist "$NOMAC_EXPORT_OPTIONS"
-      - uses: NoMac-app/actions/testflight@v1
+      - uses: nomac-dot-app/actions/testflight@v1
         with:
           ipa: build/export/App.ipa
 ```
@@ -106,11 +106,11 @@ jobs:
     environment: app-store
     steps:
       # checkout, sign, archive and export as above
-      - uses: NoMac-app/actions/testflight@v1
+      - uses: nomac-dot-app/actions/testflight@v1
         id: testflight
         with:
           ipa: build/export/App.ipa
-      - uses: NoMac-app/actions/publish@v1
+      - uses: nomac-dot-app/actions/publish@v1
         with:
           bundle-id: ${{ steps.testflight.outputs.bundle-id }}
           version: ${{ steps.testflight.outputs.version }}
